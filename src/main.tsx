@@ -149,9 +149,27 @@ function Gallery({items,media}: {items:Content[];media:Media}){
     <dialog ref={dialog} className="lightbox" aria-label={selected?.title || 'Foto da clínica'}><button type="button" className="button line" onClick={()=>dialog.current?.close()}>Fechar</button>{selected&&<img src={asset(selected,media)} alt={selected.image_alt}/>}</dialog>
   </div></section>;
 }
+function InstagramPost({url,title}: {url:string;title:string}){
+  const [open,setOpen]=useState(false);
+  const safe=httpsUrl(url);
+  if(!safe) return null;
+  const parsed=new URL(safe);
+  const match=/^\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel)\/([A-Za-z0-9_-]+)\/?$/.exec(parsed.pathname);
+  const embed=parsed.hostname==='www.instagram.com'&&match?'https://www.instagram.com/p/'+match[1]+'/embed/':'';
+  return <div className="mt-4">
+    {embed&&(open?<iframe src={embed} title={title+' no Instagram'} className="block w-full h-[32rem] border border-coffee/20 bg-white" loading="lazy" referrerPolicy="no-referrer"/>:
+    <button className="button line" type="button" onClick={()=>setOpen(true)}>Mostrar fotos do Instagram</button>)}
+    <p className="mt-3"><a className="text-link" href={safe} target="_blank" rel="noopener noreferrer" onClick={()=>track('instagram')}>Ver publicação original</a></p>
+  </div>;
+}
 function Profile({site,profile,media}: {site:Site;profile?:Content;media:Media}) {
   if (!profile) return null;
-  return <section id="dario-ravelli" className="section"><div className="shell editorial"><Reveal><Kicker>DARIO RAVELLI</Kicker><h2>Conheça quem está por trás da Elevate Beauty.</h2><div className="rich">{paragraphs(profile.body)}</div><InstagramLink site={site}/></Reveal>{asset(profile,media)&&<img src={asset(profile,media)} alt={profile.image_alt} loading="lazy"/>}</div></section>;
+  const professional=httpsUrl(site.professionalInstagram);
+  return <section id="dario-ravelli" className="section"><div className="shell editorial"><Reveal>
+    <Kicker>{profile.title}</Kicker><h2>Conheça quem está por trás da Elevate Beauty.</h2>
+    <div className="rich">{paragraphs(profile.body)}</div>
+    {professional&&<a className="text-link" href={professional} target="_blank" rel="noopener noreferrer" onClick={()=>track('instagram')}>Acompanhar Dario Ravelli no Instagram</a>}
+  </Reveal><div>{asset(profile,media)&&<img src={asset(profile,media)} alt={profile.image_alt} loading="lazy"/>}{profile.external_url&&<InstagramPost url={profile.external_url} title={'Apresentação de '+profile.title}/>}</div></div></section>;
 }
 function InstagramLink({site}: {site:Site}) {
   const link=httpsUrl(site.instagram);
@@ -159,7 +177,7 @@ function InstagramLink({site}: {site:Site}) {
 }
 function Social({site,posts,reviews,media}: {site:Site;posts:Content[];reviews:Content[];media:Media}){
   return <>{(!!reviews.length||!!httpsUrl(site.googleReviews))&&<section id="experiencias" className="section"><div className="shell"><Kicker>EXPERIÊNCIAS</Kicker><h2>Relatos autorizados.</h2>{!!reviews.length&&<div className="content-cards">{reviews.map(x=><figure key={x.id}>{asset(x,media)&&<img src={asset(x,media)} alt={x.image_alt} loading="lazy"/>}<blockquote>{x.body}</blockquote><figcaption>{x.title}</figcaption></figure>)}</div>}{httpsUrl(site.googleReviews)&&<a className="text-link" href={httpsUrl(site.googleReviews)} target="_blank" rel="noopener noreferrer">Ver avaliações no Google</a>}</div></section>}
-  {httpsUrl(site.instagram)&&<section className="section social"><div className="shell"><Kicker>INSTAGRAM</Kicker><h2>O universo Elevate Beauty.</h2><InstagramLink site={site}/>{!!posts.length&&<div className="content-cards">{posts.map(x=><article key={x.id}>{asset(x,media)&&<img src={asset(x,media)} alt={x.image_alt} loading="lazy"/>}<h3>{x.title}</h3><p>{x.summary}</p>{httpsUrl(x.external_url)&&<a className="text-link" href={httpsUrl(x.external_url)} target="_blank" rel="noopener noreferrer" onClick={()=>track('instagram')}>Ver publicação</a>}</article>)}</div>}</div></section>}</>;
+  {httpsUrl(site.instagram)&&<section className="section social"><div className="shell"><Kicker>INSTAGRAM</Kicker><h2>O universo Elevate Beauty.</h2><InstagramLink site={site}/>{!!posts.length&&<div className="content-cards">{posts.map(x=><article key={x.id}>{asset(x,media)&&<img src={asset(x,media)} alt={x.image_alt} loading="lazy"/>}<h3>{x.title}</h3><p>{x.summary}</p>{x.external_url&&<InstagramPost url={x.external_url} title={x.title}/>}</article>)}</div>}</div></section>}</>;
 }
 function ContactForm({site}: {site:Site}){
   const [choice,setChoice]=useState(-1);
@@ -203,7 +221,7 @@ function Footer({site,links,settings}: {site:Site;links:string[][];settings:()=>
 }
 function Privacy({site}:{site:Site}){
   return <article className="shell textual"><Kicker>ELEVATE BEAUTY</Kicker><h1>Política de privacidade</h1><h2>Contato pelo WhatsApp</h2><p>Ao usar o formulário, o nome opcional e o motivo escolhido compõem uma mensagem no seu navegador. Ao continuar, o rascunho é aberto no WhatsApp. A clínica recebe a mensagem quando você confirma o envio no aplicativo. Evite incluir documentos, fotos ou informações de saúde no primeiro contato.</p>
-  <h2>Dados técnicos e serviços externos</h2><p>A hospedagem trata dados técnicos para entregar o site. Links externos abrem serviços com suas próprias políticas. O mapa do Google carrega após sua escolha. Ferramentas de mensuração, quando habilitadas, dependem da sua autorização nas preferências de privacidade.</p>
+  <h2>Dados técnicos e serviços externos</h2><p>A hospedagem trata dados técnicos para entregar o site. Links externos abrem serviços com suas próprias políticas. O mapa do Google e os conteúdos incorporados do Instagram carregam somente quando você escolhe abri-los. Ferramentas de mensuração, quando habilitadas, dependem da sua autorização nas preferências de privacidade.</p>
   <h2>Seus direitos</h2><p>Para solicitar informações sobre o tratamento de dados, exercer direitos previstos na LGPD ou falar com {site.legal}, <a className="text-link" href={site.email?'mailto:'+site.email:whatsApp(site,'Olá! Gostaria de falar sobre privacidade e proteção de dados.')}>use o canal de contato da clínica</a>.</p></article>;
 }
 function Detail({entry,site,media}: {entry:Content;site:Site;media:Media}){
