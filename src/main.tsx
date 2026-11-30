@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense, type FormEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useMotionValueEvent, useInView, animate } from 'framer-motion';
 import { defaults, detailPath, directions, googleVerification, httpsUrl, loadContent, loadMedia, mapQuery, publicSite, siteOrigin, whatsApp, type Content, type Site } from './content';
 import { consent, measurementsEnabled, setConsent, track } from './metrics';
 import './styles.css';
@@ -104,9 +104,36 @@ function Hero({site,img,approved,portrait,procedures}: {site:Site;img:string;app
     <div className="shell hero-bottom"><a href="#clinica"><span aria-hidden="true"/>Explore a clínica</a>{!approved&&<small>Imagem editorial ilustrativa</small>}</div>
   </section>;
 }
+const impactTotal = 5000;
+const impactFormatter = new Intl.NumberFormat('pt-BR');
+
+function ImpactCounter() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, {once:true, amount:.55});
+  const reduced = useReducedMotion();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!inView || reduced) return;
+    const animation = animate(0, impactTotal, {
+      duration:1.65,
+      ease:'easeOut',
+      onUpdate:value => setCount(Math.round(value)),
+    });
+    return () => animation.stop();
+  }, [inView,reduced]);
+
+  return <div ref={ref} className="mt-8 mb-6 border-t border-coffee/20 pt-5">
+    <span className="visually-hidden">Mais de 5.000 vidas transformadas através da saúde estética.</span>
+    <div aria-hidden="true">
+      <strong className="block font-[family-name:var(--serif)] text-6xl leading-none font-medium tracking-tight text-[#73532f] tabular-nums">+{impactFormatter.format(reduced ? impactTotal : count)}</strong>
+      <span className="mt-2 block text-sm font-semibold text-coffee">vidas transformadas através da saúde estética</span>
+    </div>
+  </div>;
+}
+
 function Studio({site}: {site:Site}) {
   return <section id="clinica" className="section studio"><div className="shell editorial">
-    <Reveal className="studio-copy"><Kicker>A CLÍNICA</Kicker><h2>{site.aboutTitle}</h2><p>{site.about}</p><a className="text-link" href="#atendimento">Como falar com a equipe</a></Reveal>
+    <Reveal className="studio-copy"><Kicker>A CLÍNICA</Kicker><h2>{site.aboutTitle}</h2><p>{site.about}</p><ImpactCounter/><a className="text-link" href="#atendimento">Como falar com a equipe</a></Reveal>
     <figure className={portraitSet?'studio-figure studio-portrait':'studio-figure'}>
     {portraitSet?<img src={portraitSet+'clinica.webp'} width="900" height="1201" loading="lazy" alt="Duas pessoas lado a lado em retrato de estúdio"/>:
     <><img src="/images/elevate-seda.webp" width="850" height="1275" loading="lazy" alt="Tecido claro sobre uma superfície de pedra, em composição editorial"/><figcaption>Imagem editorial ilustrativa</figcaption></>}
