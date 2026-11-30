@@ -5,6 +5,8 @@ import { defaults, detailPath, directions, googleVerification, httpsUrl, loadCon
 import { consent, measurementsEnabled, setConsent, track } from './metrics';
 import './styles.css';
 
+declare const __ELEVATE_PORTRAITS__: boolean;
+const portraitSet = __ELEVATE_PORTRAITS__ ? '/images/retratos/' : '';
 const Admin = lazy(() => import('./admin'));
 const reasons = [
   ['Quero conhecer os procedimentos', 'Olá! Conheci a Clínica Elevate Beauty pelo site e gostaria de conhecer os procedimentos disponíveis.'],
@@ -81,14 +83,14 @@ function Header({site,links,dark}: {site: Site;links:string[][];dark:boolean}) {
      {links.map(([label,href])=><a key={href} href={href} onClick={()=>setMenu(false)}>{label}</a>)}<Booking site={site}/>
   </nav></header>;
 }
-function Hero({site,img,approved,procedures}: {site:Site;img:string;approved:boolean;procedures:boolean}) {
+function Hero({site,img,approved,portrait,procedures}: {site:Site;img:string;approved:boolean;portrait:boolean;procedures:boolean}) {
   const ref = useRef<HTMLElement>(null);
   const {scrollYProgress}=useScroll({target:ref,offset:['start start','end start']});
   const y=useTransform(scrollYProgress,[0,1],['0%','14%']);
   const reduced=useReducedMotion();
   const title=site.title.match(/^(.+?\.)\s+(.+)$/);
   const parts=title?[title[1],title[2]]:[site.title];
-  return <section className="hero" id="inicio" ref={ref}>
+  return <section className={portrait?'hero hero-portrait':'hero'} id="inicio" ref={ref}>
     <motion.div className="hero-image" style={{y:reduced?0:y}} initial={reduced?false:{clipPath:'inset(0 0 7% 0)'}} animate={{clipPath:'inset(0 0 0% 0)'}} transition={{duration:1.1}}>
       <picture>{!approved&&<source media="(max-width:620px)" srcSet="/images/elevate-hero-mobile.webp"/>}<img src={img} alt="" fetchPriority="high"/></picture>
     </motion.div>
@@ -105,7 +107,20 @@ function Hero({site,img,approved,procedures}: {site:Site;img:string;approved:boo
 function Studio({site}: {site:Site}) {
   return <section id="clinica" className="section studio"><div className="shell editorial">
     <Reveal className="studio-copy"><Kicker>A CLÍNICA</Kicker><h2>{site.aboutTitle}</h2><p>{site.about}</p><a className="text-link" href="#atendimento">Como falar com a equipe</a></Reveal>
-    <figure className="studio-figure"><img src="/images/elevate-seda.webp" width="850" height="1275" loading="lazy" alt="Tecido claro sobre uma superfície de pedra, em composição editorial"/><figcaption>Imagem editorial ilustrativa</figcaption></figure>
+    <figure className={portraitSet?'studio-figure studio-portrait':'studio-figure'}>
+    {portraitSet?<img src={portraitSet+'clinica.webp'} width="900" height="1201" loading="lazy" alt="Duas pessoas lado a lado em retrato de estúdio"/>:
+    <><img src="/images/elevate-seda.webp" width="850" height="1275" loading="lazy" alt="Tecido claro sobre uma superfície de pedra, em composição editorial"/><figcaption>Imagem editorial ilustrativa</figcaption></>}
+  </figure>
+  </div></section>;
+}
+function Portraits(){
+  if(!portraitSet) return null;
+  return <section className="section portraits" aria-labelledby="portraits-title"><div className="shell">
+    <Reveal><Kicker>ELEVATE BEAUTY</Kicker><h2 id="portraits-title">Retratos da Elevate.</h2></Reveal>
+    <div className="portraits-grid">
+      <img src={portraitSet+'dupla.webp'} width="900" height="1105" loading="lazy" alt="Retrato em dupla com fundo em tom de café"/>
+      <img src={portraitSet+'individual.webp'} width="900" height="1194" loading="lazy" alt="Retrato individual sorrindo, com roupa preta e fundo em tom de café"/>
+    </div>
   </div></section>;
 }
 function Immersive(){
@@ -297,8 +312,8 @@ function App(){
   if(path==='/admin') return <Suspense fallback={<main className="shell textual" role="status">Carregando painel…</main>}><Admin/></Suspense>;
   return <MotionConfig reducedMotion="user"><a className="skip" href="#principal">Pular para o conteúdo</a><motion.div className="progress" aria-hidden="true" style={{scaleX:scrollYProgress}}/><Header site={site} links={links} dark={!home}/>
     <main id="principal" tabIndex={-1}>{home?<>
-      <Hero site={site} img={asset(settings,media)||'/images/elevate-hero.webp'} approved={!!asset(settings,media)} procedures={!!procedures.length}/>
-      <Studio site={site}/><ContentCards items={procedures} media={media} kind="procedure"/><Immersive/>
+      <Hero site={site} img={asset(settings,media)||(portraitSet?portraitSet+'abertura.webp':'/images/elevate-hero.webp')} approved={!!(asset(settings,media)||portraitSet)} portrait={!!portraitSet&&!asset(settings,media)} procedures={!!procedures.length}/>
+      <Studio site={site}/><Portraits/><ContentCards items={procedures} media={media} kind="procedure"/><Immersive/>
       <Profile site={site} profile={profile} media={media}/><Gallery items={entries.filter(x=>x.kind==='gallery')} media={media}/>
       <Social site={site} posts={entries.filter(x=>x.kind==='instagram')} reviews={reviews} media={media}/>
       <ContentCards items={articles} media={media} kind="article"/><ContactForm site={site}/><Contact site={site} faqs={entries.filter(x=>x.kind==='faq')}/>
