@@ -4,3 +4,6 @@ node_modules/
 .env*
 !.env.example
 server-template/
+
+# Portraits are delivered only through the protected preview build.
+public/images/retratos/
