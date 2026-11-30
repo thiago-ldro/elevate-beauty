@@ -7,7 +7,7 @@ const procedureFields={objectives:'Objetivos',evaluation:'Avaliação individual
 const settingFields: Record<keyof typeof defaults,string>={
   name:'Nome comercial',logo:'URL HTTPS do logotipo autorizado',legal:'Razão social',cnpj:'CNPJ',address:'Rua e número',address2:'Complemento',city:'Cidade e estado',
   zip:'CEP',phone:'Telefone exibido',whatsapp:'WhatsApp com DDI, apenas números',email:'E-mail público',
-  instagram:'URL do Instagram',instagramLabel:'Nome do perfil do Instagram',hours:'Horários aprovados',
+  instagram:'URL do Instagram',instagramLabel:'Nome do perfil do Instagram',professionalInstagram:'URL do Instagram de Dario Ravelli',hours:'Horários aprovados',
   title:'Título de abertura',lead:'Apresentação da abertura',aboutTitle:'Título da seção A clínica',about:'Texto institucional',
   mapPlace:'Place ID confirmado do Google Maps',googleReviews:'Link oficial de avaliações no Google',credit:'Crédito aprovado',
 };
@@ -145,7 +145,7 @@ export default function Admin(){
     <label>Resumo<textarea maxLength={400} rows={3} value={draft.summary} onChange={event=>update('summary',event.target.value)}/></label>
     <label>{selected==='faq'?'Resposta':'Texto'}<textarea maxLength={40000} rows={7} value={draft.body} onChange={event=>update('body',event.target.value)}/></label>
     {selected==='procedure'&&Object.entries(procedureFields).map(([key,label])=><label key={key}>{label}<textarea rows={3} value={draft.details[key]||''} onChange={event=>detail(key,event.target.value)}/></label>)}
-    {selected==='instagram'&&<label>URL oficial da publicação<input type="url" maxLength={500} value={draft.external_url} onChange={event=>update('external_url',event.target.value)}/></label>}
+    {(selected==='instagram'||selected==='profile')&&<label>URL oficial da publicação<input type="url" maxLength={500} value={draft.external_url} onChange={event=>update('external_url',event.target.value)}/></label>}
     <label>Ordem de exibição<input type="number" value={draft.sort_order} min={-99999} max={99999} onChange={event=>update('sort_order',Number(event.target.value))}/></label>
     </>}
     <div className="admin-fields"><label>Título SEO<input maxLength={120} value={draft.seo_title} onChange={event=>update('seo_title',event.target.value)}/></label><label>Descrição SEO<input maxLength={300} value={draft.seo_description} onChange={event=>update('seo_description',event.target.value)}/></label></div>
